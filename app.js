@@ -511,8 +511,7 @@ class CoriApp {
         // Add a visual indicator that JavaScript is working
         const scene = document.querySelector('#scene');
         if (scene) {
-            scene.setAttribute('background', 'color: #87CEEB');
-            console.log('✅ JavaScript loaded successfully - scene background set');
+            console.log('✅ JavaScript loaded successfully - VR 360° environment ready');
         }
     }
 

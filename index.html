@@ -9,6 +9,7 @@
     <!-- A-Frame CDN -->
     <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+    <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
     
     <link rel="stylesheet" href="style.css">
 </head>
@@ -38,13 +39,13 @@
     <a-scene 
         id="scene" 
         vr-mode-ui="enabled: true; enterVRButton: #enterVRButton" 
-        background="color: #87CEEB"
+        environment="preset: forest; groundColor: #8B4513; skyColor: #87CEEB; horizonColor: #FFA500; dressing: trees; dressingAmount: 150; dressingColor: #228B22; dressingVariance: 0.8; grid: cross; gridColor: #654321; lighting: distant; lightPosition: -1 1 -2; fog: 0.03; seed: 42"
         cursor="rayOrigin: mouse; fuse: false"
         raycaster="objects: .clickable; far: 50"
         webxr="optionalFeatures: hand-tracking, local-floor, bounded-floor"
         
         <!-- Assets -->
-        <a-assets>
+        <a-assets timeout="60000">
             <!-- Map texture -->
             <img id="map-texture" src="assets/map.jpg" crossorigin="anonymous">
             
