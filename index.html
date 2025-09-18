@@ -37,10 +37,11 @@
     <!-- A-Frame Scene -->
     <a-scene 
         id="scene" 
-        vr-mode-ui="enabled: true" 
+        vr-mode-ui="enabled: true; enterVRButton: #enterVRButton" 
         background="color: #87CEEB"
         cursor="rayOrigin: mouse; fuse: false"
         raycaster="objects: .clickable; far: 50"
+        webxr="requiredFeatures: hand-tracking; optionalFeatures: bounded-floor"
         
         <!-- Assets -->
         <a-assets>
@@ -54,19 +55,20 @@
         <a-entity id="rig" position="0 1.6 3">
             <a-camera 
                 id="camera"
-                look-controls="enabled: true"
-                wasd-controls="enabled: false">
+                look-controls="enabled: true; reverseMouseDrag: false"
+                wasd-controls="enabled: true; acceleration: 20"
+                position="0 0 0">
                 
-                <!-- VR Cursor -->
+                <!-- VR Cursor Ottimizzato -->
                 <a-cursor 
                     id="cursor"
                     animation__click="property: scale; startEvents: click; from: 0.1 0.1 0.1; to: 1 1 1; dur: 150"
-                    animation__fusing="property: scale; startEvents: fusing; from: 1 1 1; to: 0.1 0.1 0.1; dur: 1500"
-                    geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
-                    material="color: white; shader: flat"
-                    raycaster="objects: .clickable; far: 50"
+                    animation__fusing="property: scale; startEvents: fusing; from: 1 1 1; to: 0.5 0.5 0.5; dur: 3500"
+                    geometry="primitive: ring; radiusInner: 0.015; radiusOuter: 0.025"
+                    material="color: #00ff00; shader: flat; transparent: true; opacity: 0.8"
+                    raycaster="objects: .clickable; far: 100; interval: 200"
                     fuse="true"
-                    fuse-timeout="1500">
+                    fuse-timeout="3500">
                 </a-cursor>
             </a-camera>
         </a-entity>

@@ -312,13 +312,50 @@ class CoriApp {
         const cursor = document.getElementById('cursor');
         if (cursor) {
             cursor.setAttribute('fuse', 'true');
-            cursor.setAttribute('fuse-timeout', '1500');
-            cursor.setAttribute('raycaster', 'objects: .clickable; far: 50; interval: 100');
+            cursor.setAttribute('fuse-timeout', '3500');
+            cursor.setAttribute('raycaster', 'objects: .clickable; far: 100; interval: 200');
         }
         
-        // Add hand tracking if available
-        if (this.scene.hasWebXR) {
+        // Ottimizza camera per VR immersivo
+        const camera = document.getElementById('camera');
+        if (camera) {
+            camera.setAttribute('look-controls', 'enabled: true; reverseMouseDrag: false; touchEnabled: true');
+            camera.setAttribute('wasd-controls', 'enabled: true; acceleration: 25; fly: false');
+        }
+        
+        // Hand tracking e WebXR avanzato
+        if (this.scene.hasWebXR || navigator.xr) {
             console.log('🖐️ WebXR hand tracking available');
+            
+            // Setup hand controllers se disponibili
+            this.setupHandControllers();
+        }
+        
+        // Riduce hover sensitivity in VR
+        this.isVRMode = true;
+        console.log('🎮 VR controls ottimizzati per immersività');
+    }
+
+    setupHandControllers() {
+        console.log('🖐️ Setting up hand controllers...');
+        
+        // Aggiungi hand controllers se supportati
+        const leftHand = document.createElement('a-entity');
+        leftHand.setAttribute('id', 'left-hand');
+        leftHand.setAttribute('hand-controls', 'hand: left; handModelStyle: lowPoly; color: #ffcccc');
+        leftHand.setAttribute('tracked-controls', '');
+        
+        const rightHand = document.createElement('a-entity');
+        rightHand.setAttribute('id', 'right-hand');
+        rightHand.setAttribute('hand-controls', 'hand: right; handModelStyle: lowPoly; color: #ccffcc');
+        rightHand.setAttribute('tracked-controls', '');
+        
+        // Aggiungi al rig per VR
+        const rig = document.getElementById('rig');
+        if (rig && !document.getElementById('left-hand')) {
+            rig.appendChild(leftHand);
+            rig.appendChild(rightHand);
+            console.log('✅ Hand controllers aggiunti');
         }
     }
 
@@ -502,9 +539,11 @@ class CoriApp {
         const productView = document.getElementById('product-view');
         productView.setAttribute('visible', 'true');
         
-        // Adjust camera position for product view
+        // Adjust camera position for product view - ottimizzato per prosciutti e zuppachecco
         const rig = document.getElementById('rig');
-        rig.setAttribute('animation', 'property: position; to: 0 1.6 1; dur: 1000; easing: easeInOutQuad');
+        const modelName = product.model ? product.model.toLowerCase() : '';
+        const cameraY = (modelName.includes('prosciutto') || modelName.includes('zuppachecco')) ? '1.4' : '1.6';
+        rig.setAttribute('animation', `property: position; to: 0 ${cameraY} 1.2; dur: 1000; easing: easeInOutQuad`);
     }
 
     loadProductModel(product) {
@@ -521,7 +560,10 @@ class CoriApp {
             // Try to load GLB model first
             const modelEntity = document.createElement('a-entity');
             modelEntity.setAttribute('gltf-model', `#model-${product.producer.id}`);
-            modelEntity.setAttribute('scale', '1.5 1.5 1.5');
+            // Scale ottimizzato per tipo prodotto
+            const modelName = product.model ? product.model.toLowerCase() : '';
+            const scale = (modelName.includes('prosciutto') || modelName.includes('zuppachecco')) ? '1.2 1.2 1.2' : '1.5 1.5 1.5';
+            modelEntity.setAttribute('scale', scale);
             modelEntity.setAttribute('animation__rotate', 'property: rotation; to: 0 360 0; dur: 20000; loop: true; pauseEvents: mouseenter; resumeEvents: mouseleave');
             
             // Add to scene
@@ -580,7 +622,7 @@ class CoriApp {
                     this.showFallbackModel(product);
                 }
                 this.modelTimeout = null;
-            }, 5000);
+            }, 8000); // Timeout aumentato per connessioni lente
         } else {
             // No model available, show fallback
             this.showFallbackModel(product);
@@ -605,8 +647,11 @@ class CoriApp {
             geometry = 'primitive: box; width: 1; height: 0.3; depth: 0.8';
             color = '#deb887';
         } else if (modelName.includes('prosciutto')) {
-            geometry = 'primitive: box; width: 1.2; height: 0.4; depth: 0.6';
+            geometry = 'primitive: box; width: 1.0; height: 0.3; depth: 0.5'; // Ridotto per miglior posizionamento
             color = '#cd853f';
+        } else if (modelName.includes('zuppachecco')) {
+            geometry = 'primitive: box; width: 0.8; height: 0.25; depth: 0.4'; // Ottimizzato per zuppachecco
+            color = '#8b4513';
         } else if (modelName.includes('miele')) {
             geometry = 'primitive: cylinder; height: 0.8; radius: 0.2';
             color = '#ffb347';
