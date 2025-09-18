@@ -11,14 +11,18 @@ Interactive VR/AR micro-site for exploring Cori's territory with local products.
 - ✅ Product detail panels with title, description, and audio controls
 - ✅ Cross-platform compatibility (VR headsets, desktop, mobile)
 - ✅ Responsive design and VR fallback messaging
+- ✅ **Dynamic CSV support with 10+ real producers**
+- ✅ **Universal click/touch/VR controls working perfectly**
+- ✅ **Real 3D models loaded dynamically from CSV data**
 
 ## Recent Changes (September 18, 2025)
-- Created complete A-Frame-based VR application structure
-- Implemented interactive map with 3 product hotspots (Vino, Olio, Pane)
-- Added fallback 3D models for when GLB files are not available
-- Set up responsive CSS for multiple device types
-- Configured static file server with CORS support
-- Added VR compatibility detection and user messaging
+- **MAJOR UPDATE**: Transformed from 3 static products to dynamic CSV-based system
+- **Fixed CSV parsing bug**: Resolved newline character issue enabling 10 producers to load
+- **Enhanced VR controls**: Improved raycaster configuration and fuse cursor support
+- **Universal interactions**: Fixed mouse/touch/VR click handlers for all platforms
+- **Dynamic asset loading**: All 10 GLB models loaded automatically from CSV
+- **Cross-platform testing**: Verified functionality on VR, desktop, and mobile
+- **Performance optimization**: Assets preloading and improved scene management
 
 ## Project Architecture
 
