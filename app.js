@@ -278,25 +278,23 @@ class CoriApp {
 
         // Keyboard shortcuts for desktop
         document.addEventListener('keydown', (e) => {
-            if (!this.isVRMode) {
-                switch(e.key) {
-                    case 'Escape':
-                        if (this.currentView === 'product') {
-                            this.showMap();
-                        }
-                        break;
-                    case ' ':
-                        if (this.currentView === 'product') {
-                            e.preventDefault();
-                            this.toggleAudio();
-                        }
-                        break;
-                    case 'i':
-                        if (this.currentView === 'product') {
-                            this.toggleExtendedInfo();
-                        }
-                        break;
-                }
+            switch(e.key) {
+                case 'Escape':
+                    if (this.currentView === 'product') {
+                        this.showMap();
+                    }
+                    break;
+                case ' ':
+                    if (this.currentView === 'product') {
+                        e.preventDefault();
+                        this.toggleAudio();
+                    }
+                    break;
+                case 'i':
+                    if (this.currentView === 'product') {
+                        this.toggleExtendedInfo();
+                    }
+                    break;
             }
         });
     }
@@ -326,7 +324,7 @@ class CoriApp {
         const cursor = document.getElementById('cursor');
         if (cursor) {
             cursor.setAttribute('fuse', 'true');
-            cursor.setAttribute('fuse-timeout', '3500');
+            cursor.setAttribute('fuse-timeout', '1500'); // Ridotto da 3500ms a 1500ms
             cursor.setAttribute('raycaster', 'objects: .clickable; far: 100; interval: 200');
         }
         
@@ -344,6 +342,9 @@ class CoriApp {
             // Setup hand controllers se disponibili
             this.setupHandControllers();
         }
+        
+        // Setup controlli VR dedicati per navigazione
+        this.setupVRNavigationControls();
         
         // Riduce hover sensitivity in VR
         this.isVRMode = true;
@@ -373,6 +374,54 @@ class CoriApp {
             rig.appendChild(rightHand);
             console.log('✅ Hand controllers con laser aggiunti');
         }
+    }
+
+    setupVRNavigationControls() {
+        console.log('🎮 Setting up VR navigation controls...');
+        
+        // Listener per controller buttons
+        this.scene.addEventListener('controllerconnected', (event) => {
+            console.log('🎮 Controller connesso:', event.detail.name);
+            
+            const controller = event.detail.controller;
+            
+            // Button A o X per tornare alla mappa
+            controller.addEventListener('abuttondown', () => {
+                if (this.currentView === 'product') {
+                    console.log('🎮 Controller A button: torna alla mappa');
+                    this.showMap();
+                }
+            });
+            
+            // Button B o Y per toggle audio
+            controller.addEventListener('bbuttondown', () => {
+                if (this.currentView === 'product') {
+                    console.log('🎮 Controller B button: toggle audio');
+                    this.toggleAudio();
+                }
+            });
+            
+            // Menu button per info estese
+            controller.addEventListener('menudown', () => {
+                if (this.currentView === 'product') {
+                    console.log('🎮 Controller menu button: toggle info');
+                    this.toggleExtendedInfo();
+                }
+            });
+        });
+        
+        // Gesture controls per hand tracking
+        if (navigator.xr) {
+            // Gesture "palma aperta sinistra" per tornare indietro
+            document.addEventListener('gesture-detected', (event) => {
+                if (event.detail.gesture === 'palm-open-left' && this.currentView === 'product') {
+                    console.log('👋 Gesture rilevata: torna alla mappa');
+                    this.showMap();
+                }
+            });
+        }
+        
+        console.log('✅ Controlli VR navigazione configurati');
     }
 
     applyProductSpecificPositioning(product) {
