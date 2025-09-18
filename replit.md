@@ -1,0 +1,85 @@
+# Cori Territory - Esperienza Immersiva VR/AR
+
+## Overview
+Interactive VR/AR micro-site for exploring Cori's territory with local products. Built with A-Frame for WebXR compatibility across Meta Quest Browser, desktop, and mobile devices.
+
+## Current State
+- ✅ Interactive 2D map view with clickable hotspots
+- ✅ 3D product viewer with auto-rotating fallback models  
+- ✅ Seamless navigation between map and product states
+- ✅ VR-compatible UI with gaze cursor and readable HUD
+- ✅ Product detail panels with title, description, and audio controls
+- ✅ Cross-platform compatibility (VR headsets, desktop, mobile)
+- ✅ Responsive design and VR fallback messaging
+
+## Recent Changes (September 18, 2025)
+- Created complete A-Frame-based VR application structure
+- Implemented interactive map with 3 product hotspots (Vino, Olio, Pane)
+- Added fallback 3D models for when GLB files are not available
+- Set up responsive CSS for multiple device types
+- Configured static file server with CORS support
+- Added VR compatibility detection and user messaging
+
+## Project Architecture
+
+### Frontend Stack
+- **A-Frame 1.4.0** - WebXR/VR framework via CDN
+- **Vanilla JavaScript** - State management and interactions  
+- **HTML5 Audio API** - Product audio narration
+- **CSS3** - Responsive styling and VR-compatible UI
+
+### File Structure
+```
+├── index.html          # Main A-Frame scene and HTML structure
+├── style.css          # Responsive CSS with VR optimizations  
+├── app.js             # Application logic and state management
+└── assets/
+    ├── map.jpg        # Cori territory map image
+    ├── vino.glb       # Wine 3D model (placeholder)
+    ├── olio.glb       # Oil 3D model (placeholder) 
+    ├── pane.glb       # Bread 3D model (placeholder)
+    └── audio/
+        ├── vino.mp3   # Wine narration (placeholder)
+        ├── olio.mp3   # Oil narration (placeholder)
+        └── pane.mp3   # Bread narration (placeholder)
+```
+
+### Key Features
+1. **Map View**: Interactive 2D map with color-coded hotspots for each product
+2. **Product View**: 3D model viewer with auto-rotation and hover interactions
+3. **Navigation**: Smooth transitions between views without page reload
+4. **VR Controls**: Gaze-based cursor and VR-compatible button interactions
+5. **Audio System**: Play/pause audio narration for each product
+6. **Info Panels**: Expandable product descriptions and details
+
+### Device Compatibility
+- **VR Headsets**: Meta Quest Browser with WebXR support
+- **Desktop**: Mouse/keyboard controls with hover effects
+- **Mobile**: Touch-based interactions with responsive layout
+- **Fallback**: Warning message for non-VR devices
+
+## User Preferences
+- **Language**: Italian (site content)
+- **Target Audience**: Tourism and local product promotion
+- **Experience Type**: Immersive exploration of Cori territory
+- **Asset Strategy**: Placeholder assets for initial development, easily replaceable
+
+## Next Steps
+- Replace placeholder GLB models with real 3D assets
+- Add actual audio narration files
+- Include real Cori territory map image  
+- Implement haptic feedback for VR controllers
+- Add more interactive elements (zoom, detailed animations)
+- Create guided tour mode with waypoints
+
+## Technical Notes
+- Server runs on port 5000 with CORS enabled
+- Cache disabled for development (-c-1 flag)
+- A-Frame assets preloaded for performance
+- Fallback models shown when GLB files fail to load
+- Keyboard shortcuts available for desktop users (ESC, Space, I)
+
+## Workflow
+- **Server**: `npx http-server -p 5000 -c-1 --cors`
+- **Port**: 5000 (webview output type)
+- **Dependencies**: http-server (Node.js)

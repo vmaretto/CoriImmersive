@@ -75,8 +75,10 @@ class CoriApp {
         const hotspots = document.querySelectorAll('.hotspot');
         hotspots.forEach(hotspot => {
             hotspot.addEventListener('click', (e) => {
-                const productId = e.target.getAttribute('data-product');
-                this.showProduct(productId);
+                const productId = e.currentTarget.dataset.product;
+                if (productId) {
+                    this.showProduct(productId);
+                }
             });
         });
 
@@ -232,7 +234,7 @@ class CoriApp {
         // Clear existing model
         productModel.innerHTML = '';
         
-        // Create new model entity
+        // Try to load GLB model first, fallback to primitive on error
         const modelEntity = document.createElement('a-entity');
         modelEntity.setAttribute('gltf-model', product.model);
         modelEntity.setAttribute('scale', '2 2 2');
@@ -241,7 +243,7 @@ class CoriApp {
         // Add to scene
         productModel.appendChild(modelEntity);
         
-        // Handle model loading
+        // Handle successful model loading
         modelEntity.addEventListener('model-loaded', () => {
             console.log(`Model loaded: ${this.currentProduct}`);
             
@@ -255,10 +257,19 @@ class CoriApp {
             });
         });
         
+        // Handle model loading errors and show fallback
         modelEntity.addEventListener('model-error', () => {
-            console.warn(`Failed to load model: ${product.model}`);
+            console.warn(`Failed to load model: ${product.model}, showing fallback`);
             this.showFallbackModel(product);
         });
+        
+        // Timeout fallback for models that don't trigger error events
+        setTimeout(() => {
+            if (!modelEntity.hasLoaded) {
+                console.warn(`Model loading timeout: ${product.model}, showing fallback`);
+                this.showFallbackModel(product);
+            }
+        }, 3000);
     }
 
     showFallbackModel(product) {
@@ -390,7 +401,10 @@ class CoriApp {
 
 // Global functions for HTML events
 function enterExperience() {
-    document.getElementById('vr-check').classList.add('hidden');
+    const vrCheck = document.getElementById('vr-check');
+    if (vrCheck) {
+        vrCheck.classList.add('hidden');
+    }
 }
 
 // Initialize app when DOM is ready
