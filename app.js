@@ -57,11 +57,25 @@ class CoriApp {
         try {
             console.log('📊 Loading producers data from CSV...');
             const response = await fetch('assets/produttori.csv');
-            const csvText = await response.text();
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            console.log('✅ CSV response received');
             
+            const csvText = await response.text();
+            console.log('✅ CSV text parsed, length:', csvText.length);
+            
+            console.log('🔄 Starting parseCSV...');
             this.parseCSV(csvText);
+            console.log('✅ parseCSV completed');
+            
+            console.log('🔄 Starting createDynamicHotspots...');
             this.createDynamicHotspots();
+            console.log('✅ createDynamicHotspots completed');
+            
+            console.log('🔄 Starting loadDynamicAssets...');
             this.loadDynamicAssets();
+            console.log('✅ loadDynamicAssets completed');
             
             console.log(`✅ Loaded ${this.producers.length} producers`);
         } catch (error) {

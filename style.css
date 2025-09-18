@@ -200,6 +200,34 @@ a-scene {
     }
 }
 
+/* VR Button */
+.vr-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: #2ecc71;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+
+.vr-button:hover {
+    background: #27ae60;
+    transform: scale(1.1);
+}
+
+.vr-button span {
+    font-size: 24px;
+    color: white;
+}
+
 /* Print styles (hide everything for VR content) */
 @media print {
     body {
