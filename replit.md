@@ -18,12 +18,16 @@ Interactive VR/AR micro-site for exploring Cori's territory with local products.
 ## Recent Changes (September 18, 2025)
 - **MAJOR UPDATE**: Transformed from 3 static products to dynamic CSV-based system
 - **Fixed CSV parsing bug**: Resolved newline character issue enabling 10 producers to load
+- **CRITICAL UI OVERHAUL**: Completely redesigned control interface with 4x larger buttons (2x0.7)
+- **Enhanced Navigation Controls**: "TORNA INDIETRO" (red), "INFORMAZIONI" (orange), "AUDIO" (purple) buttons now highly visible
+- **Fixed Critical HTML Markup**: Resolved malformed `<a-scene>` and `<a-box>` tags preventing control rendering
+- **Improved UX/UI**: Info panel enlarged (5x3.2), extended info popup bigger (6x4.5), better positioning
+- **Color-coded Controls**: Distinctive colors with proper hover animations for clear visual feedback
 - **VR 360° Environment**: Added procedural Mediterranean landscape with A-Frame environment component
 - **VR Navigation Fix**: Resolved blocked navigation - ESC controls now work in VR mode
-- **VR Ergonomics**: Optimized UI positioning (product-view y=0.8, info-panel y=-1.2) for comfortable viewing
+- **VR Ergonomics**: Optimized UI positioning for comfortable VR viewing and desktop use
 - **Responsive VR Cursor**: Reduced fuse-timeout from 3.5s to 1.5s for faster interactions
 - **Enhanced VR Controls**: Added controller button mapping and gesture support for Quest devices
-- **VR-Optimized UI**: Enlarged buttons with visual feedback and fuse animations
 - **Cross-platform testing**: Verified functionality on VR, desktop, and mobile
 - **Performance optimization**: Assets preloading and improved scene management
 
