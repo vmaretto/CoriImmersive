@@ -9,6 +9,7 @@ class CoriApp {
         this.isVRMode = false;
         this.producers = [];
         this.products = {};
+        this.modelTimeout = null;
         
         this.init();
     }
@@ -449,6 +450,12 @@ class CoriApp {
         // Stop any playing audio
         this.stopAudio();
         
+        // Clear any pending model timeout
+        if (this.modelTimeout) {
+            clearTimeout(this.modelTimeout);
+            this.modelTimeout = null;
+        }
+        
         // Hide product view
         const productView = document.getElementById('product-view');
         productView.setAttribute('visible', 'false');
@@ -503,8 +510,12 @@ class CoriApp {
     loadProductModel(product) {
         const productModel = document.getElementById('product-model');
         
-        // Clear existing model
+        // Clear existing model and any previous timeout
         productModel.innerHTML = '';
+        if (this.modelTimeout) {
+            clearTimeout(this.modelTimeout);
+            this.modelTimeout = null;
+        }
         
         if (product.model && product.model !== 'null') {
             // Try to load GLB model first
@@ -516,33 +527,59 @@ class CoriApp {
             // Add to scene
             productModel.appendChild(modelEntity);
             
+            // Track model loading state with product scope
+            const productId = product.producer.id;
+            let modelLoaded = false;
+            let fallbackShown = false;
+            
             // Handle successful model loading
             modelEntity.addEventListener('model-loaded', () => {
-                console.log(`✅ Model loaded: ${this.currentProduct}`);
-                
-                // Add interaction to stop/start rotation
-                modelEntity.addEventListener('mouseenter', () => {
-                    modelEntity.setAttribute('animation__rotate', 'enabled: false');
-                });
-                
-                modelEntity.addEventListener('mouseleave', () => {
-                    modelEntity.setAttribute('animation__rotate', 'enabled: true');
-                });
+                // Verify this is still the current product
+                if (this.currentProduct === productId) {
+                    console.log(`✅ Model loaded: ${productId}`);
+                    modelLoaded = true;
+                    
+                    // Clear timeout since model loaded successfully
+                    if (this.modelTimeout) {
+                        clearTimeout(this.modelTimeout);
+                        this.modelTimeout = null;
+                    }
+                    
+                    // Add interaction to stop/start rotation
+                    modelEntity.addEventListener('mouseenter', () => {
+                        modelEntity.setAttribute('animation__rotate', 'enabled: false');
+                    });
+                    
+                    modelEntity.addEventListener('mouseleave', () => {
+                        modelEntity.setAttribute('animation__rotate', 'enabled: true');
+                    });
+                }
             });
             
             // Handle model loading errors and show fallback
             modelEntity.addEventListener('model-error', () => {
-                console.warn(`⚠️ Failed to load model: ${product.model}, showing fallback`);
-                this.showFallbackModel(product);
+                // Only show fallback if this is still the current product and model hasn't loaded
+                if (this.currentProduct === productId && !modelLoaded && !fallbackShown) {
+                    fallbackShown = true;
+                    console.warn(`⚠️ Failed to load model: ${product.model}, showing fallback`);
+                    if (this.modelTimeout) {
+                        clearTimeout(this.modelTimeout);
+                        this.modelTimeout = null;
+                    }
+                    this.showFallbackModel(product);
+                }
             });
             
             // Timeout fallback for models that don't trigger error events
-            setTimeout(() => {
-                if (!modelEntity.hasLoaded) {
+            this.modelTimeout = setTimeout(() => {
+                // Only show fallback if this is still the current product and model hasn't loaded
+                if (this.currentProduct === productId && !modelLoaded && !fallbackShown) {
+                    fallbackShown = true;
                     console.warn(`⚠️ Model loading timeout: ${product.model}, showing fallback`);
                     productModel.innerHTML = '';
                     this.showFallbackModel(product);
                 }
+                this.modelTimeout = null;
             }, 5000);
         } else {
             // No model available, show fallback
