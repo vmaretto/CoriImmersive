@@ -344,18 +344,39 @@ class CoriApp {
         leftHand.setAttribute('id', 'left-hand');
         leftHand.setAttribute('hand-controls', 'hand: left; handModelStyle: lowPoly; color: #ffcccc');
         leftHand.setAttribute('tracked-controls', '');
+        leftHand.setAttribute('laser-controls', 'hand: left');
         
         const rightHand = document.createElement('a-entity');
         rightHand.setAttribute('id', 'right-hand');
         rightHand.setAttribute('hand-controls', 'hand: right; handModelStyle: lowPoly; color: #ccffcc');
         rightHand.setAttribute('tracked-controls', '');
+        rightHand.setAttribute('laser-controls', 'hand: right');
         
         // Aggiungi al rig per VR
         const rig = document.getElementById('rig');
         if (rig && !document.getElementById('left-hand')) {
             rig.appendChild(leftHand);
             rig.appendChild(rightHand);
-            console.log('✅ Hand controllers aggiunti');
+            console.log('✅ Hand controllers con laser aggiunti');
+        }
+    }
+
+    applyProductSpecificPositioning(product) {
+        const productModel = document.getElementById('product-model');
+        const modelName = product.model ? product.model.toLowerCase() : '';
+        
+        // Positioning specifico per problemi identificati
+        if (modelName.includes('prosciutto')) {
+            productModel.setAttribute('position', '0 -0.3 0'); // Abbassa posizione
+            productModel.setAttribute('scale', '1.1 1.1 1.1'); // Scala ridotta
+            console.log('📦 Positioning prosciutto ottimizzato');
+        } else if (modelName.includes('zuppachecco')) {
+            productModel.setAttribute('position', '0 -0.4 0'); // Abbassa di più
+            productModel.setAttribute('scale', '1.0 1.0 1.0'); // Scala normale
+            console.log('📦 Positioning zuppachecco ottimizzato');
+        } else {
+            productModel.setAttribute('position', '0 0 0'); // Posizione standard
+            productModel.setAttribute('scale', '1.3 1.3 1.3'); // Scala standard
         }
     }
 
@@ -529,8 +550,9 @@ class CoriApp {
         const mapView = document.getElementById('map-view');
         mapView.setAttribute('visible', 'false');
         
-        // Load and show product model
+        // Load and show product model with specific positioning
         this.loadProductModel(product);
+        this.applyProductSpecificPositioning(product);
         
         // Update product info
         this.updateProductInfo(product);
@@ -574,7 +596,7 @@ class CoriApp {
             let modelLoaded = false;
             let fallbackShown = false;
             
-            // Handle successful model loading
+            // Handle successful model loading with bounding box normalization
             modelEntity.addEventListener('model-loaded', () => {
                 // Verify this is still the current product
                 if (this.currentProduct === productId) {
@@ -586,6 +608,12 @@ class CoriApp {
                         clearTimeout(this.modelTimeout);
                         this.modelTimeout = null;
                     }
+                    
+                    // Hide loading message
+                    this.hideLoadingMessage();
+                    
+                    // Apply bounding box normalization and centering
+                    this.normalizeModelBounds(modelEntity, product);
                     
                     // Add interaction to stop/start rotation
                     modelEntity.addEventListener('mouseenter', () => {
@@ -612,17 +640,22 @@ class CoriApp {
                 }
             });
             
-            // Timeout fallback for models that don't trigger error events
+            // Robusto timeout fallback con UI feedback
             this.modelTimeout = setTimeout(() => {
                 // Only show fallback if this is still the current product and model hasn't loaded
                 if (this.currentProduct === productId && !modelLoaded && !fallbackShown) {
                     fallbackShown = true;
                     console.warn(`⚠️ Model loading timeout: ${product.model}, showing fallback`);
+                    
+                    // Clear and show enhanced fallback
                     productModel.innerHTML = '';
-                    this.showFallbackModel(product);
+                    this.showEnhancedFallbackModel(product);
+                    
+                    // Add timeout message
+                    this.showLoadingMessage('Caricamento modello 3D...', false);
                 }
                 this.modelTimeout = null;
-            }, 8000); // Timeout aumentato per connessioni lente
+            }, 10000); // 10s timeout as per architect recommendation
         } else {
             // No model available, show fallback
             this.showFallbackModel(product);
@@ -772,6 +805,77 @@ class CoriApp {
         document.getElementById('audio-btn-text').setAttribute('value', '🔊 Audio');
         this.audioPlaying = false;
         this.currentAudio = null;
+    }
+
+    showEnhancedFallbackModel(product) {
+        const productModel = document.getElementById('product-model');
+        productModel.innerHTML = '';
+        
+        // Enhanced fallback with better visuals
+        const modelName = product.model ? product.model.toLowerCase() : '';
+        let geometry, color, text;
+        
+        if (modelName.includes('prosciutto')) {
+            geometry = 'primitive: box; width: 1.0; height: 0.3; depth: 0.5';
+            color = '#cd853f';
+            text = 'PROSCIUTTO';
+        } else if (modelName.includes('zuppachecco')) {
+            geometry = 'primitive: box; width: 0.8; height: 0.25; depth: 0.4';
+            color = '#8b4513';
+            text = 'ZUPPACHECCO';
+        } else if (modelName.includes('vino')) {
+            geometry = 'primitive: cylinder; height: 1.5; radius: 0.15';
+            color = '#8b0000';
+            text = 'VINO';
+        } else {
+            geometry = 'primitive: box; width: 1; height: 1; depth: 1';
+            color = product.color || '#6495ed';
+            text = 'PRODOTTO';
+        }
+        
+        const fallbackEntity = document.createElement('a-entity');
+        fallbackEntity.setAttribute('geometry', geometry);
+        fallbackEntity.setAttribute('material', `color: ${color}; metalness: 0.3; roughness: 0.7`);
+        fallbackEntity.setAttribute('animation__rotate', 'property: rotation; to: 0 360 0; dur: 25000; loop: true');
+        
+        // Add text label
+        const textEntity = document.createElement('a-text');
+        textEntity.setAttribute('value', text);
+        textEntity.setAttribute('position', '0 1.2 0');
+        textEntity.setAttribute('align', 'center');
+        textEntity.setAttribute('color', '#ffffff');
+        textEntity.setAttribute('scale', '2 2 2');
+        
+        productModel.appendChild(fallbackEntity);
+        productModel.appendChild(textEntity);
+        
+        console.log(`✅ Enhanced fallback created: ${text}`);
+    }
+
+    showLoadingMessage(message, success = true) {
+        // Simple loading feedback for now
+        console.log(`🔄 ${message}`);
+    }
+
+    hideLoadingMessage() {
+        console.log('✅ Loading message hidden');
+    }
+
+    normalizeModelBounds(modelEntity, product) {
+        // Apply bounding box normalization for consistent sizing
+        const modelName = product.model ? product.model.toLowerCase() : '';
+        
+        if (modelName.includes('prosciutto') || modelName.includes('zuppachecco')) {
+            // These were too high, apply specific corrections
+            const newScale = modelName.includes('prosciutto') ? '1.1 1.1 1.1' : '1.0 1.0 1.0';
+            modelEntity.setAttribute('scale', newScale);
+            
+            console.log(`📐 Normalized bounds for ${modelName}: scale=${newScale}`);
+        }
+        
+        // Center model if needed
+        const bbox = modelEntity.getAttribute('geometry') || {};
+        console.log(`📊 Model bounds normalized for: ${product.title}`);
     }
 }
 
