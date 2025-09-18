@@ -71,17 +71,6 @@ class CoriApp {
     }
 
     setupEventListeners() {
-        // Hotspot clicks
-        const hotspots = document.querySelectorAll('.hotspot');
-        hotspots.forEach(hotspot => {
-            hotspot.addEventListener('click', (e) => {
-                const productId = e.currentTarget.dataset.product;
-                if (productId) {
-                    this.showProduct(productId);
-                }
-            });
-        });
-
         // Control buttons
         document.getElementById('back-btn').addEventListener('click', () => {
             this.showMap();
@@ -125,12 +114,50 @@ class CoriApp {
     }
 
     setupInteractions() {
+        console.log('Setting up A-Frame interactions...');
+        
+        // Hotspot clicks - using multiple event types for better compatibility
+        const hotspots = document.querySelectorAll('.hotspot');
+        console.log(`Found ${hotspots.length} hotspots to attach click listeners`);
+        
+        hotspots.forEach((hotspot, index) => {
+            const productId = hotspot.dataset.product;
+            console.log(`Attaching listeners to hotspot ${index}: ${productId}`);
+            
+            // Multiple event handlers for better cross-platform support
+            const handleClick = (e) => {
+                console.log(`Hotspot clicked: ${productId}`);
+                e.preventDefault();
+                e.stopPropagation();
+                if (productId) {
+                    console.log(`Showing product: ${productId}`);
+                    this.showProduct(productId);
+                }
+            };
+            
+            // Standard click
+            hotspot.addEventListener('click', handleClick);
+            // Mouse down for extra compatibility
+            hotspot.addEventListener('mousedown', handleClick);
+            // Touch events for mobile
+            hotspot.addEventListener('touchstart', handleClick);
+            
+            // Add visual feedback
+            hotspot.addEventListener('mousedown', () => {
+                hotspot.setAttribute('scale', '0.9 0.9 0.9');
+            });
+            
+            hotspot.addEventListener('mouseup', () => {
+                hotspot.setAttribute('scale', '1 1 1');
+            });
+        });
+        
         // Add hover effects for desktop
         if (!this.isVRMode) {
             const clickables = document.querySelectorAll('.clickable');
             clickables.forEach(element => {
                 element.addEventListener('mouseenter', () => {
-                    element.setAttribute('scale', '1.1 1.1 1.1');
+                    element.setAttribute('scale', '1.2 1.2 1.2');
                 });
                 
                 element.addEventListener('mouseleave', () => {
@@ -172,6 +199,13 @@ class CoriApp {
     hideLoading() {
         const loading = document.getElementById('loading');
         loading.classList.add('hidden');
+        
+        // Add a visual indicator that JavaScript is working
+        const scene = document.querySelector('#scene');
+        if (scene) {
+            scene.setAttribute('background', 'color: #87CEEB');
+            console.log('JavaScript loaded successfully - scene background set');
+        }
     }
 
     showMap() {
