@@ -623,10 +623,10 @@ class CoriApp {
         const productView = document.getElementById('product-view');
         productView.setAttribute('visible', 'true');
         
-        // Adjust camera position for product view - ottimizzato per prosciutti e zuppachecco
+        // Adjust camera position for product view - allineato a product-view y=0.8
         const rig = document.getElementById('rig');
         const modelName = product.model ? product.model.toLowerCase() : '';
-        const cameraY = (modelName.includes('prosciutto') || modelName.includes('zuppachecco')) ? '1.4' : '1.6';
+        const cameraY = (modelName.includes('prosciutto') || modelName.includes('zuppachecco')) ? '1.0' : '1.2';
         rig.setAttribute('animation', `property: position; to: 0 ${cameraY} 1.2; dur: 1000; easing: easeInOutQuad`);
     }
 
@@ -776,7 +776,10 @@ class CoriApp {
         document.getElementById('extended-description').setAttribute('value', product.extendedDescription);
         
         // Reset audio button
-        document.getElementById('audio-btn-text').setAttribute('value', '🔊 Audio');
+        const audioBtn = document.getElementById('audio-btn-text');
+        if (audioBtn) {
+            audioBtn.setAttribute('value', '🔊 Audio');
+        }
         this.audioPlaying = false;
     }
 
