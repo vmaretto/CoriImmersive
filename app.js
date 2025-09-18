@@ -93,11 +93,12 @@ class CoriApp {
                 
                 // Create product data
                 this.products[producer.id] = {
+                    id: producer.id,
                     title: producer.name,
                     shortDescription: `Produttore locale: ${producer.address}`,
                     extendedDescription: `${producer.name} è un produttore locale di qualità situato a ${producer.address}. Scopri i sapori autentici del territorio di Cori attraverso i nostri prodotti tradizionali, realizzati con passione e seguendo ricette tramandate da generazioni.`,
                     model: `assets/${producer.model}`,
-                    audio: null, // Audio placeholder
+                    audio: '#sample-audio',
                     color: this.getProductColor(producer.model),
                     producer: producer
                 };
@@ -188,6 +189,13 @@ class CoriApp {
             
             console.log(`📦 Added asset: ${producer.model}`);
         });
+        
+        // Add sample audio asset
+        const audioAsset = document.createElement('audio');
+        audioAsset.setAttribute('id', 'sample-audio');
+        audioAsset.setAttribute('src', 'assets/audio/vino.mp3');
+        audioAsset.setAttribute('preload', 'auto');
+        assets.appendChild(audioAsset);
     }
 
     createFallbackHotspots() {
@@ -501,7 +509,7 @@ class CoriApp {
         if (product.model && product.model !== 'null') {
             // Try to load GLB model first
             const modelEntity = document.createElement('a-entity');
-            modelEntity.setAttribute('gltf-model', product.model);
+            modelEntity.setAttribute('gltf-model', `#model-${product.producer.id}`);
             modelEntity.setAttribute('scale', '1.5 1.5 1.5');
             modelEntity.setAttribute('animation__rotate', 'property: rotation; to: 0 360 0; dur: 20000; loop: true; pauseEvents: mouseenter; resumeEvents: mouseleave');
             
@@ -532,9 +540,10 @@ class CoriApp {
             setTimeout(() => {
                 if (!modelEntity.hasLoaded) {
                     console.warn(`⚠️ Model loading timeout: ${product.model}, showing fallback`);
+                    productModel.innerHTML = '';
                     this.showFallbackModel(product);
                 }
-            }, 3000);
+            }, 5000);
         } else {
             // No model available, show fallback
             this.showFallbackModel(product);
@@ -608,12 +617,12 @@ class CoriApp {
     showExtendedInfo() {
         const extendedInfo = document.getElementById('extended-info');
         extendedInfo.setAttribute('visible', 'true');
-        extendedInfo.setAttribute('animation', 'property: position; from: 0 -2 -0.5; to: 0 -2 0.5; dur: 500; easing: easeOutQuad');
+        extendedInfo.setAttribute('animation', 'property: position; from: 0 -2 1.0; to: 0 -2 1.5; dur: 500; easing: easeOutQuad');
     }
 
     hideExtendedInfo() {
         const extendedInfo = document.getElementById('extended-info');
-        extendedInfo.setAttribute('animation', 'property: position; from: 0 -2 0.5; to: 0 -2 -0.5; dur: 500; easing: easeInQuad');
+        extendedInfo.setAttribute('animation', 'property: position; from: 0 -2 1.5; to: 0 -2 1.0; dur: 500; easing: easeInQuad');
         
         setTimeout(() => {
             extendedInfo.setAttribute('visible', 'false');
