@@ -7,66 +7,231 @@ class CoriApp {
         this.currentAudio = null;
         this.scene = null;
         this.isVRMode = false;
+        this.producers = [];
+        this.products = {};
         
-        // Product data
-        this.products = {
-            vino: {
-                title: "Vino DOC di Cori",
-                shortDescription: "Un vino pregiato dalle colline di Cori",
-                extendedDescription: "Il vino DOC di Cori nasce dalle uve coltivate sui terreni vulcanici dei Colli Albani. Caratterizzato da un sapore intenso e un bouquet ricco, questo vino rappresenta la tradizione vinicola millenaria del territorio. Le vigne, esposte a sud-est, beneficiano del clima mediterraneo e della brezza che sale dal mare, conferendo al vino note fresche e minerali uniche.",
-                model: "#vino-model",
-                audio: "#vino-audio",
-                color: "#8b0000"
-            },
-            olio: {
-                title: "Olio Extravergine di Oliva",
-                shortDescription: "Olio DOP dalle olive secolari di Cori",
-                extendedDescription: "L'olio extravergine di oliva DOP di Cori è ottenuto dalla spremitura a freddo di olive Itrana, Leccino e Frantoio coltivate negli oliveti secolari del territorio. Il sapore è fruttato medio con note di erba fresca e mandorla, con un retrogusto leggermente piccante. La raccolta avviene rigorosamente a mano per preservare l'integrità del frutto e garantire la massima qualità.",
-                model: "#olio-model", 
-                audio: "#olio-audio",
-                color: "#ffd700"
-            },
-            pane: {
-                title: "Pane Casareccio di Cori",
-                shortDescription: "Pane tradizionale con lievito madre",
-                extendedDescription: "Il pane casareccio di Cori è preparato secondo ricette tramandate da generazioni, utilizzando farine locali macinate a pietra e lievito madre naturale custodito dai fornai del paese. La lunga lievitazione e la cottura nel forno a legna conferiscono a questo pane una crosta dorata e croccante e una mollica morbida e profumata, perfetta per accompagnare i sapori autentici della cucina locale.",
-                model: "#pane-model",
-                audio: "#pane-audio", 
-                color: "#deb887"
-            }
-        };
-
         this.init();
     }
 
-    init() {
+    async init() {
+        console.log('🌿 Inizializzazione app Cori Territory...');
+        
         // Wait for A-Frame to be ready
-        document.addEventListener('DOMContentLoaded', () => {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                this.setupScene();
+            });
+        } else {
             this.setupScene();
-            this.setupEventListeners();
-            this.checkVRCompatibility();
-        });
+        }
     }
 
     setupScene() {
         this.scene = document.querySelector('#scene');
         
         // Scene loaded event
-        this.scene.addEventListener('loaded', () => {
-            console.log('A-Frame scene loaded');
+        this.scene.addEventListener('loaded', async () => {
+            console.log('✅ A-Frame scene loaded');
+            await this.loadProducersData();
             this.hideLoading();
+            this.setupEventListeners();
             this.setupInteractions();
+            this.checkVRCompatibility();
         });
 
         // VR mode events
         this.scene.addEventListener('enter-vr', () => {
             this.isVRMode = true;
-            console.log('Entered VR mode');
+            console.log('🥽 Entered VR mode');
+            this.setupVRControls();
         });
 
         this.scene.addEventListener('exit-vr', () => {
             this.isVRMode = false;
-            console.log('Exited VR mode');
+            console.log('🖥️ Exited VR mode');
+        });
+    }
+
+    async loadProducersData() {
+        try {
+            console.log('📊 Loading producers data from CSV...');
+            const response = await fetch('assets/produttori.csv');
+            const csvText = await response.text();
+            
+            this.parseCSV(csvText);
+            this.createDynamicHotspots();
+            this.loadDynamicAssets();
+            
+            console.log(`✅ Loaded ${this.producers.length} producers`);
+        } catch (error) {
+            console.error('❌ Error loading producers data:', error);
+            this.createFallbackHotspots();
+        }
+    }
+
+    parseCSV(csvText) {
+        const lines = csvText.split('\n');
+        const headers = lines[0].split(';');
+        
+        this.producers = [];
+        this.products = {};
+        
+        for (let i = 1; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            
+            const values = line.split(';');
+            if (values.length >= 3 && values[2]) { // Only producers with models
+                const producer = {
+                    id: `producer-${i}`,
+                    name: values[0].trim(),
+                    address: values[1].trim(),
+                    model: values[2].trim()
+                };
+                
+                this.producers.push(producer);
+                
+                // Create product data
+                this.products[producer.id] = {
+                    title: producer.name,
+                    shortDescription: `Produttore locale: ${producer.address}`,
+                    extendedDescription: `${producer.name} è un produttore locale di qualità situato a ${producer.address}. Scopri i sapori autentici del territorio di Cori attraverso i nostri prodotti tradizionali, realizzati con passione e seguendo ricette tramandate da generazioni.`,
+                    model: `assets/${producer.model}`,
+                    audio: null, // Audio placeholder
+                    color: this.getProductColor(producer.model),
+                    producer: producer
+                };
+            }
+        }
+    }
+
+    getProductColor(modelName) {
+        const colors = {
+            'vino': '#8b0000',
+            'olio': '#ffd700', 
+            'olive': '#228b22',
+            'prosciutto': '#cd853f',
+            'biscott': '#deb887',
+            'miele': '#ffb347',
+            'marmellata': '#ff6347',
+            'zuppa': '#8b4513'
+        };
+        
+        const modelLower = modelName.toLowerCase();
+        for (const [key, color] of Object.entries(colors)) {
+            if (modelLower.includes(key)) {
+                return color;
+            }
+        }
+        return '#6495ed'; // Default blue
+    }
+
+    createDynamicHotspots() {
+        const container = document.getElementById('hotspots-container');
+        container.innerHTML = '';
+        
+        console.log('🎯 Creating dynamic hotspots...');
+        
+        // Define positions in a grid layout for better distribution
+        const positions = [
+            [-2.2, 1.2, 0.1], [-0.8, 1.5, 0.1], [0.8, 1.2, 0.1], [2.2, 0.8, 0.1],
+            [-2.0, 0.2, 0.1], [-0.5, 0.4, 0.1], [0.5, 0.1, 0.1], [2.0, -0.2, 0.1],
+            [-1.5, -1.0, 0.1], [0, -1.3, 0.1], [1.5, -1.0, 0.1]
+        ];
+        
+        this.producers.forEach((producer, index) => {
+            const position = positions[index % positions.length];
+            const product = this.products[producer.id];
+            
+            // Create hotspot sphere
+            const hotspot = document.createElement('a-sphere');
+            hotspot.setAttribute('id', `hotspot-${producer.id}`);
+            hotspot.setAttribute('class', 'clickable hotspot');
+            hotspot.setAttribute('position', `${position[0]} ${position[1]} ${position[2]}`);
+            hotspot.setAttribute('radius', '0.12');
+            hotspot.setAttribute('color', product.color);
+            hotspot.setAttribute('data-product', producer.id);
+            
+            // Add animations
+            hotspot.setAttribute('animation__hover', 'property: scale; startEvents: mouseenter; to: 1.3 1.3 1.3; dur: 200');
+            hotspot.setAttribute('animation__unhover', 'property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200');
+            hotspot.setAttribute('animation__click', 'property: scale; startEvents: mousedown; to: 0.9 0.9 0.9; dur: 100');
+            hotspot.setAttribute('animation__release', 'property: scale; startEvents: mouseup; to: 1 1 1; dur: 100');
+            
+            // Create label
+            const label = document.createElement('a-text');
+            const shortName = producer.name.split(' ')[0]; // Take first word
+            label.setAttribute('value', shortName);
+            label.setAttribute('position', '0 0.25 0');
+            label.setAttribute('align', 'center');
+            label.setAttribute('color', 'white');
+            label.setAttribute('scale', '0.6 0.6 0.6');
+            label.setAttribute('font', 'roboto');
+            
+            hotspot.appendChild(label);
+            container.appendChild(hotspot);
+            
+            console.log(`✅ Created hotspot for: ${producer.name}`);
+        });
+    }
+
+    loadDynamicAssets() {
+        const assets = document.querySelector('a-assets');
+        
+        // Load all models and audio dynamically
+        this.producers.forEach(producer => {
+            // Add model asset
+            const modelAsset = document.createElement('a-asset-item');
+            modelAsset.setAttribute('id', `model-${producer.id}`);
+            modelAsset.setAttribute('src', `assets/${producer.model}`);
+            assets.appendChild(modelAsset);
+            
+            console.log(`📦 Added asset: ${producer.model}`);
+        });
+    }
+
+    createFallbackHotspots() {
+        console.log('⚠️ Creating fallback hotspots...');
+        
+        // Create 3 basic hotspots as fallback
+        const fallbackData = [
+            { id: 'vino', name: 'Vino', position: [-1.5, 0.5, 0.1], color: '#8b0000' },
+            { id: 'olio', name: 'Olio', position: [1.2, -0.8, 0.1], color: '#ffd700' },
+            { id: 'pane', name: 'Pane', position: [0.5, 1.2, 0.1], color: '#deb887' }
+        ];
+        
+        const container = document.getElementById('hotspots-container');
+        container.innerHTML = '';
+        
+        fallbackData.forEach(item => {
+            this.products[item.id] = {
+                title: `${item.name} di Cori`,
+                shortDescription: `${item.name} tradizionale del territorio`,
+                extendedDescription: `Prodotto tipico del territorio di Cori, realizzato secondo tradizioni locali.`,
+                model: null,
+                audio: null,
+                color: item.color
+            };
+            
+            const hotspot = document.createElement('a-sphere');
+            hotspot.setAttribute('id', `hotspot-${item.id}`);
+            hotspot.setAttribute('class', 'clickable hotspot');
+            hotspot.setAttribute('position', `${item.position[0]} ${item.position[1]} ${item.position[2]}`);
+            hotspot.setAttribute('radius', '0.15');
+            hotspot.setAttribute('color', item.color);
+            hotspot.setAttribute('data-product', item.id);
+            hotspot.setAttribute('animation__hover', 'property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200');
+            hotspot.setAttribute('animation__unhover', 'property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200');
+            
+            const label = document.createElement('a-text');
+            label.setAttribute('value', item.name);
+            label.setAttribute('position', '0 0.3 0');
+            label.setAttribute('align', 'center');
+            label.setAttribute('color', 'white');
+            label.setAttribute('scale', '0.8 0.8 0.8');
+            
+            hotspot.appendChild(label);
+            container.appendChild(hotspot);
         });
     }
 
@@ -114,57 +279,119 @@ class CoriApp {
     }
 
     setupInteractions() {
-        console.log('Setting up A-Frame interactions...');
+        console.log('🎮 Setting up A-Frame interactions...');
         
-        // Hotspot clicks - using multiple event types for better compatibility
+        // Enhanced raycaster setup for better cross-platform support
+        const raycaster = this.scene.getAttribute('raycaster');
+        console.log('Current raycaster settings:', raycaster);
+        
+        // Update raycaster for better VR and touch support
+        this.scene.setAttribute('raycaster', 'objects: .clickable; far: 50; interval: 100');
+        
+        // Add touch and VR gesture support
+        this.setupUniversalClicks();
+        
+        setTimeout(() => {
+            this.attachHotspotListeners();
+        }, 1000);
+    }
+
+    setupVRControls() {
+        console.log('🥽 Setting up VR-specific controls...');
+        
+        // Enhanced VR cursor for better interaction
+        const cursor = document.getElementById('cursor');
+        if (cursor) {
+            cursor.setAttribute('fuse', 'true');
+            cursor.setAttribute('fuse-timeout', '1500');
+            cursor.setAttribute('raycaster', 'objects: .clickable; far: 50; interval: 100');
+        }
+        
+        // Add hand tracking if available
+        if (this.scene.hasWebXR) {
+            console.log('🖐️ WebXR hand tracking available');
+        }
+    }
+
+    setupUniversalClicks() {
+        // Universal click handler for all platforms
+        const handleUniversalClick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            let target = e.target;
+            
+            // Find clickable parent if target is child element
+            while (target && !target.classList.contains('clickable')) {
+                target = target.parentElement;
+                if (target === this.scene) break;
+            }
+            
+            if (target && target.classList.contains('hotspot')) {
+                const productId = target.dataset.product;
+                if (productId) {
+                    console.log(`🎯 Universal click detected: ${productId}`);
+                    this.showProduct(productId);
+                }
+            }
+        };
+        
+        // Add multiple event types for maximum compatibility
+        ['click', 'mousedown', 'touchstart', 'fusing'].forEach(eventType => {
+            this.scene.addEventListener(eventType, handleUniversalClick);
+        });
+        
+        console.log('✅ Universal click handlers attached');
+    }
+
+    attachHotspotListeners() {
         const hotspots = document.querySelectorAll('.hotspot');
-        console.log(`Found ${hotspots.length} hotspots to attach click listeners`);
+        console.log(`🎯 Found ${hotspots.length} hotspots to attach listeners`);
         
         hotspots.forEach((hotspot, index) => {
             const productId = hotspot.dataset.product;
-            console.log(`Attaching listeners to hotspot ${index}: ${productId}`);
+            console.log(`🔗 Attaching listeners to hotspot ${index}: ${productId}`);
             
-            // Multiple event handlers for better cross-platform support
+            // Enhanced click handler
             const handleClick = (e) => {
-                console.log(`Hotspot clicked: ${productId}`);
+                console.log(`🎯 Hotspot clicked: ${productId}`);
                 e.preventDefault();
                 e.stopPropagation();
+                
+                // Visual feedback
+                hotspot.setAttribute('scale', '0.8 0.8 0.8');
+                setTimeout(() => {
+                    hotspot.setAttribute('scale', '1 1 1');
+                }, 150);
+                
                 if (productId) {
-                    console.log(`Showing product: ${productId}`);
                     this.showProduct(productId);
                 }
             };
             
-            // Standard click
-            hotspot.addEventListener('click', handleClick);
-            // Mouse down for extra compatibility
-            hotspot.addEventListener('mousedown', handleClick);
-            // Touch events for mobile
-            hotspot.addEventListener('touchstart', handleClick);
-            
-            // Add visual feedback
-            hotspot.addEventListener('mousedown', () => {
-                hotspot.setAttribute('scale', '0.9 0.9 0.9');
+            // Multiple event handlers for cross-platform support
+            ['click', 'mousedown', 'touchstart'].forEach(eventType => {
+                hotspot.addEventListener(eventType, handleClick);
             });
             
-            hotspot.addEventListener('mouseup', () => {
-                hotspot.setAttribute('scale', '1 1 1');
+            // VR-specific events
+            hotspot.addEventListener('fusing', handleClick);
+            
+            // Enhanced hover effects
+            hotspot.addEventListener('mouseenter', () => {
+                if (!this.isVRMode) {
+                    hotspot.setAttribute('scale', '1.2 1.2 1.2');
+                }
+            });
+            
+            hotspot.addEventListener('mouseleave', () => {
+                if (!this.isVRMode) {
+                    hotspot.setAttribute('scale', '1 1 1');
+                }
             });
         });
         
-        // Add hover effects for desktop
-        if (!this.isVRMode) {
-            const clickables = document.querySelectorAll('.clickable');
-            clickables.forEach(element => {
-                element.addEventListener('mouseenter', () => {
-                    element.setAttribute('scale', '1.2 1.2 1.2');
-                });
-                
-                element.addEventListener('mouseleave', () => {
-                    element.setAttribute('scale', '1 1 1');
-                });
-            });
-        }
+        console.log('✅ All hotspot listeners attached');
     }
 
     checkVRCompatibility() {
@@ -204,12 +431,12 @@ class CoriApp {
         const scene = document.querySelector('#scene');
         if (scene) {
             scene.setAttribute('background', 'color: #87CEEB');
-            console.log('JavaScript loaded successfully - scene background set');
+            console.log('✅ JavaScript loaded successfully - scene background set');
         }
     }
 
     showMap() {
-        console.log('Showing map view');
+        console.log('🗺️ Showing map view');
         
         // Stop any playing audio
         this.stopAudio();
@@ -235,10 +462,13 @@ class CoriApp {
     }
 
     showProduct(productId) {
-        console.log(`Showing product: ${productId}`);
+        console.log(`📦 Showing product: ${productId}`);
         
         const product = this.products[productId];
-        if (!product) return;
+        if (!product) {
+            console.error(`❌ Product not found: ${productId}`);
+            return;
+        }
         
         this.currentProduct = productId;
         this.currentView = 'product';
@@ -268,74 +498,85 @@ class CoriApp {
         // Clear existing model
         productModel.innerHTML = '';
         
-        // Try to load GLB model first, fallback to primitive on error
-        const modelEntity = document.createElement('a-entity');
-        modelEntity.setAttribute('gltf-model', product.model);
-        modelEntity.setAttribute('scale', '2 2 2');
-        modelEntity.setAttribute('animation__rotate', 'property: rotation; to: 0 360 0; dur: 20000; loop: true; pauseEvents: mouseenter; resumeEvents: mouseleave');
-        
-        // Add to scene
-        productModel.appendChild(modelEntity);
-        
-        // Handle successful model loading
-        modelEntity.addEventListener('model-loaded', () => {
-            console.log(`Model loaded: ${this.currentProduct}`);
+        if (product.model && product.model !== 'null') {
+            // Try to load GLB model first
+            const modelEntity = document.createElement('a-entity');
+            modelEntity.setAttribute('gltf-model', product.model);
+            modelEntity.setAttribute('scale', '1.5 1.5 1.5');
+            modelEntity.setAttribute('animation__rotate', 'property: rotation; to: 0 360 0; dur: 20000; loop: true; pauseEvents: mouseenter; resumeEvents: mouseleave');
             
-            // Add interaction to stop/start rotation
-            modelEntity.addEventListener('mouseenter', () => {
-                modelEntity.setAttribute('animation__rotate', 'enabled: false');
+            // Add to scene
+            productModel.appendChild(modelEntity);
+            
+            // Handle successful model loading
+            modelEntity.addEventListener('model-loaded', () => {
+                console.log(`✅ Model loaded: ${this.currentProduct}`);
+                
+                // Add interaction to stop/start rotation
+                modelEntity.addEventListener('mouseenter', () => {
+                    modelEntity.setAttribute('animation__rotate', 'enabled: false');
+                });
+                
+                modelEntity.addEventListener('mouseleave', () => {
+                    modelEntity.setAttribute('animation__rotate', 'enabled: true');
+                });
             });
             
-            modelEntity.addEventListener('mouseleave', () => {
-                modelEntity.setAttribute('animation__rotate', 'enabled: true');
-            });
-        });
-        
-        // Handle model loading errors and show fallback
-        modelEntity.addEventListener('model-error', () => {
-            console.warn(`Failed to load model: ${product.model}, showing fallback`);
-            this.showFallbackModel(product);
-        });
-        
-        // Timeout fallback for models that don't trigger error events
-        setTimeout(() => {
-            if (!modelEntity.hasLoaded) {
-                console.warn(`Model loading timeout: ${product.model}, showing fallback`);
+            // Handle model loading errors and show fallback
+            modelEntity.addEventListener('model-error', () => {
+                console.warn(`⚠️ Failed to load model: ${product.model}, showing fallback`);
                 this.showFallbackModel(product);
-            }
-        }, 3000);
+            });
+            
+            // Timeout fallback for models that don't trigger error events
+            setTimeout(() => {
+                if (!modelEntity.hasLoaded) {
+                    console.warn(`⚠️ Model loading timeout: ${product.model}, showing fallback`);
+                    this.showFallbackModel(product);
+                }
+            }, 3000);
+        } else {
+            // No model available, show fallback
+            this.showFallbackModel(product);
+        }
     }
 
     showFallbackModel(product) {
         const productModel = document.getElementById('product-model');
         productModel.innerHTML = '';
         
-        // Create fallback geometry based on product type
+        // Create fallback geometry based on product type or model name
         let geometry, color;
-        switch(this.currentProduct) {
-            case 'vino':
-                geometry = 'primitive: cylinder; height: 1.5; radius: 0.15';
-                color = product.color;
-                break;
-            case 'olio':
-                geometry = 'primitive: cylinder; height: 1.2; radius: 0.12';
-                color = product.color;
-                break;
-            case 'pane':
-                geometry = 'primitive: box; width: 1; height: 0.3; depth: 0.8';
-                color = product.color;
-                break;
-            default:
-                geometry = 'primitive: box; width: 1; height: 1; depth: 1';
-                color = '#cccccc';
+        const modelName = product.model ? product.model.toLowerCase() : '';
+        
+        if (modelName.includes('vino') || modelName.includes('wine')) {
+            geometry = 'primitive: cylinder; height: 1.5; radius: 0.15';
+            color = '#8b0000';
+        } else if (modelName.includes('olio') || modelName.includes('olive')) {
+            geometry = 'primitive: cylinder; height: 1.2; radius: 0.12';
+            color = '#ffd700';
+        } else if (modelName.includes('biscott') || modelName.includes('pane')) {
+            geometry = 'primitive: box; width: 1; height: 0.3; depth: 0.8';
+            color = '#deb887';
+        } else if (modelName.includes('prosciutto')) {
+            geometry = 'primitive: box; width: 1.2; height: 0.4; depth: 0.6';
+            color = '#cd853f';
+        } else if (modelName.includes('miele')) {
+            geometry = 'primitive: cylinder; height: 0.8; radius: 0.2';
+            color = '#ffb347';
+        } else {
+            geometry = 'primitive: box; width: 1; height: 1; depth: 1';
+            color = product.color || '#6495ed';
         }
         
         const fallbackEntity = document.createElement('a-entity');
         fallbackEntity.setAttribute('geometry', geometry);
-        fallbackEntity.setAttribute('material', `color: ${color}`);
+        fallbackEntity.setAttribute('material', `color: ${color}; metalness: 0.2; roughness: 0.8`);
         fallbackEntity.setAttribute('animation__rotate', 'property: rotation; to: 0 360 0; dur: 20000; loop: true');
         
         productModel.appendChild(fallbackEntity);
+        
+        console.log(`✅ Fallback model created for: ${this.currentProduct}`);
     }
 
     updateProductInfo(product) {
@@ -383,11 +624,21 @@ class CoriApp {
         if (!this.currentProduct) return;
         
         const product = this.products[this.currentProduct];
+        if (!product.audio) {
+            console.warn('⚠️ No audio available for this product');
+            const audioBtn = document.getElementById('audio-btn-text');
+            audioBtn.setAttribute('value', '❌ No Audio');
+            setTimeout(() => {
+                audioBtn.setAttribute('value', '🔊 Audio');
+            }, 2000);
+            return;
+        }
+        
         const audioElement = document.querySelector(product.audio);
         const audioBtn = document.getElementById('audio-btn-text');
         
         if (!audioElement) {
-            console.warn('Audio not found for product:', this.currentProduct);
+            console.warn('⚠️ Audio element not found for product:', this.currentProduct);
             return;
         }
         
@@ -415,7 +666,7 @@ class CoriApp {
                 });
                 
             }).catch((error) => {
-                console.warn('Audio playback failed:', error);
+                console.warn('⚠️ Audio playback failed:', error);
                 audioBtn.setAttribute('value', '❌ Audio');
             });
         }
@@ -453,3 +704,5 @@ if (document.readyState === 'loading') {
 
 // Export for debugging
 window.coriApp = coriApp;
+
+console.log('🚀 Cori Territory VR app loaded!');

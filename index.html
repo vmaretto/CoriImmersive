@@ -39,23 +39,15 @@
         id="scene" 
         vr-mode-ui="enabled: true" 
         background="color: #87CEEB"
-        cursor="rayOrigin: mouse"
-        raycaster="objects: .clickable">
+        cursor="rayOrigin: mouse; fuse: false"
+        raycaster="objects: .clickable; far: 50"
         
         <!-- Assets -->
         <a-assets>
             <!-- Map texture -->
             <img id="map-texture" src="assets/map.jpg" crossorigin="anonymous">
             
-            <!-- 3D Models -->
-            <a-asset-item id="vino-model" src="assets/vino.glb"></a-asset-item>
-            <a-asset-item id="olio-model" src="assets/olio.glb"></a-asset-item>
-            <a-asset-item id="pane-model" src="assets/pane.glb"></a-asset-item>
-            
-            <!-- Audio files -->
-            <audio id="vino-audio" src="assets/audio/vino.mp3" preload="none"></audio>
-            <audio id="olio-audio" src="assets/audio/olio.mp3" preload="none"></audio>
-            <audio id="pane-audio" src="assets/audio/pane.mp3" preload="none"></audio>
+            <!-- 3D Models and audio will be loaded dynamically -->
         </a-assets>
 
         <!-- Camera and Controls -->
@@ -72,7 +64,9 @@
                     animation__fusing="property: scale; startEvents: fusing; from: 1 1 1; to: 0.1 0.1 0.1; dur: 1500"
                     geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
                     material="color: white; shader: flat"
-                    raycaster="objects: .clickable; far: 20">
+                    raycaster="objects: .clickable; far: 50"
+                    fuse="true"
+                    fuse-timeout="1500">
                 </a-cursor>
             </a-camera>
         </a-entity>
@@ -92,64 +86,8 @@
                 position="0 0 0">
             </a-plane>
 
-            <!-- Hotspots -->
-            <a-sphere 
-                id="hotspot-vino"
-                class="clickable hotspot"
-                position="-1.5 0.5 0.1"
-                radius="0.15"
-                color="#8b0000"
-                animation__hover="property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200"
-                animation__unhover="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200"
-                data-product="vino">
-                
-                <!-- Label -->
-                <a-text 
-                    value="Vino" 
-                    position="0 0.3 0" 
-                    align="center" 
-                    color="white"
-                    scale="0.8 0.8 0.8">
-                </a-text>
-            </a-sphere>
-
-            <a-sphere 
-                id="hotspot-olio"
-                class="clickable hotspot"
-                position="1.2 -0.8 0.1"
-                radius="0.15"
-                color="#ffd700"
-                animation__hover="property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200"
-                animation__unhover="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200"
-                data-product="olio">
-                
-                <a-text 
-                    value="Olio" 
-                    position="0 0.3 0" 
-                    align="center" 
-                    color="white"
-                    scale="0.8 0.8 0.8">
-                </a-text>
-            </a-sphere>
-
-            <a-sphere 
-                id="hotspot-pane"
-                class="clickable hotspot"
-                position="0.5 1.2 0.1"
-                radius="0.15"
-                color="#deb887"
-                animation__hover="property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200"
-                animation__unhover="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200"
-                data-product="pane">
-                
-                <a-text 
-                    value="Pane" 
-                    position="0 0.3 0" 
-                    align="center" 
-                    color="white"
-                    scale="0.8 0.8 0.8">
-                </a-text>
-            </a-sphere>
+            <!-- Hotspots container - will be populated dynamically -->
+            <a-entity id="hotspots-container"></a-entity>
 
             <!-- Map Title -->
             <a-text 
