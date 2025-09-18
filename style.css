@@ -1,0 +1,208 @@
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* VR Compatibility Check */
+.vr-check {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    color: white;
+    text-align: center;
+}
+
+.vr-message {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2rem;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    max-width: 400px;
+}
+
+.vr-message h2 {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.vr-message ul {
+    list-style: none;
+    margin: 1rem 0;
+}
+
+.vr-message li {
+    margin: 0.5rem 0;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+}
+
+.vr-message button {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 1rem;
+    transition: background-color 0.3s ease;
+}
+
+.vr-message button:hover {
+    background: #2980b9;
+}
+
+/* Loading Screen */
+.loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    color: white;
+    text-align: center;
+}
+
+.loading-content h2 {
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.loader {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Utility classes */
+.hidden {
+    display: none !important;
+}
+
+.visible {
+    display: block !important;
+}
+
+/* A-Frame specific overrides */
+a-scene {
+    width: 100vw;
+    height: 100vh;
+}
+
+/* VR Mode UI customization */
+.a-enter-vr {
+    background: #3498db !important;
+    border-radius: 50px !important;
+    padding: 12px 20px !important;
+    font-weight: bold !important;
+}
+
+.a-enter-vr:hover {
+    background: #2980b9 !important;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .vr-message {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .vr-message h2 {
+        font-size: 1.3rem;
+    }
+    
+    .loading-content h2 {
+        font-size: 1.5rem;
+    }
+    
+    .loader {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* Desktop fallback styles */
+@media (min-width: 1024px) {
+    .vr-message {
+        max-width: 500px;
+        padding: 2.5rem;
+    }
+    
+    .loading-content h2 {
+        font-size: 2.5rem;
+    }
+}
+
+/* High contrast mode for accessibility */
+@media (prefers-contrast: high) {
+    .vr-check {
+        background: black;
+    }
+    
+    .vr-message {
+        background: rgba(255, 255, 255, 0.95);
+        color: black;
+        border: 2px solid white;
+    }
+    
+    .vr-message button {
+        background: black;
+        border: 2px solid white;
+    }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .loader {
+        animation: none;
+        border: 4px solid white;
+        border-top: 4px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Print styles (hide everything for VR content) */
+@media print {
+    body {
+        display: none;
+    }
+}

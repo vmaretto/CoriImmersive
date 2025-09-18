@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <title>Cori Territory - Esperienza Immersiva</title>
+    <meta name="description" content="Esplora il territorio di Cori attraverso un'esperienza VR immersiva">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- A-Frame CDN -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- VR Compatibility Check -->
+    <div id="vr-check" class="vr-check hidden">
+        <div class="vr-message">
+            <h2>🥽 Esperienza VR</h2>
+            <p>Per la migliore esperienza, apri questo sito con:</p>
+            <ul>
+                <li>Meta Quest Browser</li>
+                <li>Browser compatibile WebXR</li>
+            </ul>
+            <button onclick="enterExperience()">Continua comunque</button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading" class="loading">
+        <div class="loading-content">
+            <h2>🌿 Caricamento Cori...</h2>
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <!-- A-Frame Scene -->
+    <a-scene 
+        id="scene" 
+        vr-mode-ui="enabled: true" 
+        cursor="rayOrigin: mouse" 
+        raycaster="objects: .clickable"
+        background="color: #87CEEB">
+        
+        <!-- Assets -->
+        <a-assets>
+            <!-- Map texture -->
+            <img id="map-texture" src="assets/map.jpg" crossorigin="anonymous">
+            
+            <!-- 3D Models -->
+            <a-asset-item id="vino-model" src="assets/vino.glb"></a-asset-item>
+            <a-asset-item id="olio-model" src="assets/olio.glb"></a-asset-item>
+            <a-asset-item id="pane-model" src="assets/pane.glb"></a-asset-item>
+            
+            <!-- Audio files -->
+            <audio id="vino-audio" src="assets/audio/vino.mp3" preload="none"></audio>
+            <audio id="olio-audio" src="assets/audio/olio.mp3" preload="none"></audio>
+            <audio id="pane-audio" src="assets/audio/pane.mp3" preload="none"></audio>
+        </a-assets>
+
+        <!-- Camera and Controls -->
+        <a-entity id="rig" position="0 1.6 3">
+            <a-camera 
+                id="camera"
+                look-controls="enabled: true"
+                wasd-controls="enabled: false">
+                
+                <!-- VR Cursor -->
+                <a-cursor 
+                    id="cursor"
+                    animation__click="property: scale; startEvents: click; from: 0.1 0.1 0.1; to: 1 1 1; dur: 150"
+                    animation__fusing="property: scale; startEvents: fusing; from: 1 1 1; to: 0.1 0.1 0.1; dur: 1500"
+                    geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+                    material="color: white; shader: flat"
+                    raycaster="objects: .clickable; far: 20">
+                </a-cursor>
+            </a-camera>
+        </a-entity>
+
+        <!-- Lighting -->
+        <a-light type="ambient" color="#404040" intensity="0.8"></a-light>
+        <a-light type="directional" position="2 4 5" color="#ffffff" intensity="0.6"></a-light>
+
+        <!-- Map View Container -->
+        <a-entity id="map-view" position="0 2 -4" visible="true">
+            <!-- Map Plane -->
+            <a-plane 
+                id="map-plane"
+                width="6" 
+                height="4" 
+                src="#map-texture"
+                position="0 0 0">
+            </a-plane>
+
+            <!-- Hotspots -->
+            <a-sphere 
+                id="hotspot-vino"
+                class="clickable hotspot"
+                position="-1.5 0.5 0.1"
+                radius="0.15"
+                color="#8b0000"
+                animation__hover="property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200"
+                animation__unhover="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200"
+                data-product="vino">
+                
+                <!-- Label -->
+                <a-text 
+                    value="Vino" 
+                    position="0 0.3 0" 
+                    align="center" 
+                    color="white"
+                    scale="0.8 0.8 0.8">
+                </a-text>
+            </a-sphere>
+
+            <a-sphere 
+                id="hotspot-olio"
+                class="clickable hotspot"
+                position="1.2 -0.8 0.1"
+                radius="0.15"
+                color="#ffd700"
+                animation__hover="property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200"
+                animation__unhover="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200"
+                data-product="olio">
+                
+                <a-text 
+                    value="Olio" 
+                    position="0 0.3 0" 
+                    align="center" 
+                    color="white"
+                    scale="0.8 0.8 0.8">
+                </a-text>
+            </a-sphere>
+
+            <a-sphere 
+                id="hotspot-pane"
+                class="clickable hotspot"
+                position="0.5 1.2 0.1"
+                radius="0.15"
+                color="#deb887"
+                animation__hover="property: scale; startEvents: mouseenter; to: 1.2 1.2 1.2; dur: 200"
+                animation__unhover="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 200"
+                data-product="pane">
+                
+                <a-text 
+                    value="Pane" 
+                    position="0 0.3 0" 
+                    align="center" 
+                    color="white"
+                    scale="0.8 0.8 0.8">
+                </a-text>
+            </a-sphere>
+
+            <!-- Map Title -->
+            <a-text 
+                value="TERRITORIO DI CORI" 
+                position="0 2.5 0.1" 
+                align="center" 
+                color="#2c3e50"
+                scale="1.2 1.2 1.2"
+                font="roboto">
+            </a-text>
+        </a-entity>
+
+        <!-- Product View Container -->
+        <a-entity id="product-view" position="0 1.5 -3" visible="false">
+            <!-- Product Model Container -->
+            <a-entity 
+                id="product-model"
+                position="0 0 0"
+                rotation="0 0 0"
+                animation__rotate="property: rotation; to: 0 360 0; dur: 20000; loop: true; pauseEvents: mouseenter; resumeEvents: mouseleave">
+            </a-entity>
+
+            <!-- Product Info Panel -->
+            <a-plane 
+                id="info-panel"
+                width="4" 
+                height="2.5" 
+                position="0 -2 0"
+                color="#ffffff"
+                opacity="0.9">
+                
+                <!-- Product Title -->
+                <a-text 
+                    id="product-title"
+                    value=""
+                    position="0 0.8 0.01"
+                    align="center"
+                    color="#2c3e50"
+                    scale="1.2 1.2 1.2"
+                    font="roboto">
+                </a-text>
+
+                <!-- Product Description -->
+                <a-text 
+                    id="product-description"
+                    value=""
+                    position="0 0.2 0.01"
+                    align="center"
+                    color="#34495e"
+                    scale="0.8 0.8 0.8"
+                    wrap-count="40">
+                </a-text>
+
+                <!-- Control Buttons -->
+                <a-entity position="0 -0.8 0.01">
+                    <!-- Back Button -->
+                    <a-box 
+                        id="back-btn"
+                        class="clickable"
+                        width="1.2" 
+                        height="0.4" 
+                        depth="0.1"
+                        position="-1.2 0 0"
+                        color="#3498db"
+                        animation__hover="property: color; startEvents: mouseenter; to: #2980b9; dur: 200"
+                        animation__unhover="property: color; startEvents: mouseleave; to: #3498db; dur: 200">
+                        
+                        <a-text 
+                            value="← Mappa"
+                            position="0 0 0.06"
+                            align="center"
+                            color="white"
+                            scale="0.7 0.7 0.7">
+                        </a-text>
+                    </a-box>
+
+                    <!-- Info Button -->
+                    <a-box 
+                        id="info-btn"
+                        class="clickable"
+                        width="1.2" 
+                        height="0.4" 
+                        depth="0.1"
+                        position="0 0 0"
+                        color="#27ae60"
+                        animation__hover="property: color; startEvents: mouseenter; to: #229954; dur: 200"
+                        animation__unhover="property: color; startEvents: mouseleave; to: #27ae60; dur: 200">
+                        
+                        <a-text 
+                            value="ℹ Info"
+                            position="0 0 0.06"
+                            align="center"
+                            color="white"
+                            scale="0.7 0.7 0.7">
+                        </a-text>
+                    </a-box>
+
+                    <!-- Audio Button -->
+                    <a-box 
+                        id="audio-btn"
+                        class="clickable"
+                        width="1.2" 
+                        height="0.4" 
+                        depth="0.1"
+                        position="1.2 0 0"
+                        color="#e74c3c"
+                        animation__hover="property: color; startEvents: mouseenter; to: #c0392b; dur: 200"
+                        animation__unhover="property: color; startEvents: mouseleave; to: #e74c3c; dur: 200">
+                        
+                        <a-text 
+                            id="audio-btn-text"
+                            value="🔊 Audio"
+                            position="0 0 0.06"
+                            align="center"
+                            color="white"
+                            scale="0.7 0.7 0.7">
+                        </a-text>
+                    </a-box>
+                </a-entity>
+            </a-plane>
+
+            <!-- Extended Info Panel (hidden by default) -->
+            <a-plane 
+                id="extended-info"
+                width="5" 
+                height="3.5" 
+                position="0 -2 0.5"
+                color="#ecf0f1"
+                opacity="0.95"
+                visible="false">
+                
+                <a-text 
+                    id="extended-description"
+                    value=""
+                    position="0 0.5 0.01"
+                    align="center"
+                    color="#2c3e50"
+                    scale="0.7 0.7 0.7"
+                    wrap-count="50">
+                </a-text>
+
+                <!-- Close Extended Info Button -->
+                <a-box 
+                    id="close-info-btn"
+                    class="clickable"
+                    width="1" 
+                    height="0.3" 
+                    depth="0.1"
+                    position="0 -1.5 0.01"
+                    color="#95a5a6">
+                    
+                    <a-text 
+                        value="✕ Chiudi"
+                        position="0 0 0.06"
+                        align="center"
+                        color="white"
+                        scale="0.6 0.6 0.6">
+                    </a-text>
+                </a-box>
+            </a-plane>
+        </a-entity>
+    </a-scene>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
