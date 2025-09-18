@@ -116,11 +116,11 @@
             <!-- Product Info Panel -->
             <a-plane 
                 id="info-panel"
-                width="4" 
-                height="2.5" 
-                position="0 -1.2 0"
+                width="5" 
+                height="3.2" 
+                position="0 -0.8 0"
                 color="#ffffff"
-                opacity="0.9">
+                opacity="0.95">
                 
                 <!-- Product Title -->
                 <a-text 
@@ -145,61 +145,15 @@
                 </a-text>
 
                 <!-- Control Buttons -->
-                <a-entity position="0 -0.8 0.01">
+                <a-entity position="0 -1.2 0.02">
                     <!-- Back Button -->
                     <a-box 
                         id="back-btn"
                         class="clickable"
-                        width="1.4" 
-                        height="0.5" 
-                        depth="0.15"
-                        position="-1.2 0 0"
-                        color="#3498db"
-                        animation__hover="property: color; startEvents: mouseenter; to: #2980b9; dur: 200"
-                        animation__unhover="property: color; startEvents: mouseleave; to: #3498db; dur: 200"
-                        animation__click="property: scale; startEvents: click; from: 1 1 1; to: 0.95 0.95 0.95; dur: 100; dir: alternate"
-                        animation__fuse="property: color; startEvents: fusing; to: #1abc9c; dur: 1500; dir: alternate"
-                        
-                        <a-text 
-                            value="← Mappa"
-                            position="0 0 0.06"
-                            align="center"
-                            color="white"
-                            scale="0.7 0.7 0.7">
-                        </a-text>
-                    </a-box>
-
-                    <!-- Info Button -->
-                    <a-box 
-                        id="info-btn"
-                        class="clickable"
-                        width="1.4" 
-                        height="0.5" 
-                        depth="0.15"
-                        position="0 0 0"
-                        color="#27ae60"
-                        animation__hover="property: color; startEvents: mouseenter; to: #229954; dur: 200"
-                        animation__unhover="property: color; startEvents: mouseleave; to: #27ae60; dur: 200"
-                        animation__click="property: scale; startEvents: click; from: 1 1 1; to: 0.95 0.95 0.95; dur: 100; dir: alternate"
-                        animation__fuse="property: color; startEvents: fusing; to: #1abc9c; dur: 1500; dir: alternate"
-                        
-                        <a-text 
-                            value="ℹ Info"
-                            position="0 0 0.06"
-                            align="center"
-                            color="white"
-                            scale="0.7 0.7 0.7">
-                        </a-text>
-                    </a-box>
-
-                    <!-- Audio Button -->
-                    <a-box 
-                        id="audio-btn"
-                        class="clickable"
-                        width="1.4" 
-                        height="0.5" 
-                        depth="0.15"
-                        position="1.2 0 0"
+                        width="2" 
+                        height="0.7" 
+                        depth="0.2"
+                        position="-2 0 0"
                         color="#e74c3c"
                         animation__hover="property: color; startEvents: mouseenter; to: #c0392b; dur: 200"
                         animation__unhover="property: color; startEvents: mouseleave; to: #e74c3c; dur: 200"
@@ -207,12 +161,61 @@
                         animation__fuse="property: color; startEvents: fusing; to: #1abc9c; dur: 1500; dir: alternate"
                         
                         <a-text 
-                            id="audio-btn-text"
-                            value="🔊 Audio"
-                            position="0 0 0.06"
+                            value="← TORNA INDIETRO"
+                            position="0 0 0.11"
                             align="center"
                             color="white"
-                            scale="0.7 0.7 0.7">
+                            scale="0.9 0.9 0.9"
+                            font="roboto">
+                        </a-text>
+                    </a-box>
+
+                    <!-- Info Button -->
+                    <a-box 
+                        id="info-btn"
+                        class="clickable"
+                        width="2" 
+                        height="0.7" 
+                        depth="0.2"
+                        position="0 0 0"
+                        color="#f39c12"
+                        animation__hover="property: color; startEvents: mouseenter; to: #d68910; dur: 200"
+                        animation__unhover="property: color; startEvents: mouseleave; to: #f39c12; dur: 200"
+                        animation__click="property: scale; startEvents: click; from: 1 1 1; to: 0.95 0.95 0.95; dur: 100; dir: alternate"
+                        animation__fuse="property: color; startEvents: fusing; to: #1abc9c; dur: 1500; dir: alternate"
+                        
+                        <a-text 
+                            value="ℹ INFORMAZIONI"
+                            position="0 0 0.11"
+                            align="center"
+                            color="white"
+                            scale="0.9 0.9 0.9"
+                            font="roboto">
+                        </a-text>
+                    </a-box>
+
+                    <!-- Audio Button -->
+                    <a-box 
+                        id="audio-btn"
+                        class="clickable"
+                        width="2" 
+                        height="0.7" 
+                        depth="0.2"
+                        position="2 0 0"
+                        color="#9b59b6"
+                        animation__hover="property: color; startEvents: mouseenter; to: #7d3c98; dur: 200"
+                        animation__unhover="property: color; startEvents: mouseleave; to: #9b59b6; dur: 200"
+                        animation__click="property: scale; startEvents: click; from: 1 1 1; to: 0.95 0.95 0.95; dur: 100; dir: alternate"
+                        animation__fuse="property: color; startEvents: fusing; to: #1abc9c; dur: 1500; dir: alternate"
+                        
+                        <a-text 
+                            id="audio-btn-text"
+                            value="🔊 AUDIO"
+                            position="0 0 0.11"
+                            align="center"
+                            color="white"
+                            scale="0.9 0.9 0.9"
+                            font="roboto">
                         </a-text>
                     </a-box>
                 </a-entity>
@@ -221,32 +224,33 @@
             <!-- Extended Info Panel (hidden by default) -->
             <a-plane 
                 id="extended-info"
-                width="5" 
-                height="3.5" 
-                position="0 -1.2 1.5"
-                color="#ecf0f1"
-                opacity="0.98"
+                width="6" 
+                height="4.5" 
+                position="0 -0.3 2"
+                color="#2c3e50"
+                opacity="0.95"
                 visible="false">
                 
                 <a-text 
                     id="extended-description"
                     value=""
-                    position="0 0.5 0.01"
+                    position="0 1 0.01"
                     align="center"
-                    color="#2c3e50"
-                    scale="0.7 0.7 0.7"
-                    wrap-count="50">
+                    color="#ffffff"
+                    scale="1 1 1"
+                    wrap-count="60"
+                    font="roboto">
                 </a-text>
 
                 <!-- Close Extended Info Button -->
                 <a-box 
                     id="close-info-btn"
                     class="clickable"
-                    width="1" 
-                    height="0.3" 
-                    depth="0.1"
-                    position="0 -1.5 0.01"
-                    color="#95a5a6">
+                    width="2.5" 
+                    height="0.7" 
+                    depth="0.15"
+                    position="0 -1.8 0.01"
+                    color="#e74c3c">
                     
                     <a-text 
                         value="✕ Chiudi"
